@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Costco RMN Content Guide - Final Version</title>
+    <style>
+        :root {
+            --costco-blue: #005daa;
+            --costco-red: #e31837;
+            --gray-base: #a0a0a0;
+            --sold-green: #28a745;
+            --container-width: 900px; 
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0; padding: 20px 0 100px 0;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .page-container { width: var(--container-width); }
+
+        header {
+            width: 100%; display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 30px; padding: 10px 0; border-bottom: 1px solid #eee;
+        }
+
+        .logo-img { height: 45px; width: auto; margin-bottom: 20px;}
+
+        .reset-btn {
+            background-color: #333; color: white; border: none; padding: 10px 20px;
+            border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 12px;
+            transition: background 0.2s;
+        }
+        .reset-btn:hover { background-color: var(--costco-red); }
+
+        .section-wrapper { margin-bottom: 35px; width: 100%; position: relative; }
+        
+        .merch-locked {
+            border-left: 5px solid var(--costco-red);
+            padding-left: 20px;
+            margin-left: -25px;
+        }
+
+        .section-label { font-weight: bold; margin-bottom: 12px; font-size: 18px; color: #333; }
+
+        /* SLOT STYLES */
+        .slot {
+            background-color: var(--gray-base);
+            border-radius: 4px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: bold; font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        /* DYNAMIC STATES */
+        .slot.is-sold { background-color: var(--sold-green) !important; }
+        .slot.is-sold span { display: none; }
+        .slot.is-sold::after { content: "SOLD BY RMN"; }
+
+        .slot.merch-takeover { background-color: var(--costco-red) !important; }
+        .slot.merch-takeover span { display: none; }
+        .slot.merch-takeover::after { content: "MERCH CONTROL"; }
+
+        .slot.hybrid-state {
+            background: linear-gradient(90deg, var(--sold-green) 50%, var(--costco-red) 50%) !important;
+        }
+        .slot.hybrid-state span { display: none; }
+        .slot.hybrid-state::after { content: "RMN / MERCH HYBRID"; font-size: 11px; }
+
+        .takeover-banner {
+            display: none; height: 140px; background-color: var(--sold-green);
+            color: white; font-size: 20px; border-radius: 4px;
+            align-items: center; justify-content: center; font-weight: bold; cursor: pointer;
+        }
+
+        /* GRID LOGIC */
+        .grid-row { display: grid; gap: 15px; width: 100%; }
+        .banner-lg { height: 140px; width: 100%; }
+        .banner-md { height: 80px; width: 100%; }
+        .banner-sm { height: 60px; width: 100%; }
+        .cols-4 { grid-template-columns: repeat(4, 1fr); }
+        .cols-6 { grid-template-columns: repeat(6, 1fr); }
+        .square { aspect-ratio: 1 / 1; }
+
+        /* MODAL */
+        #overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.75); z-index: 1000;
+            justify-content: center; align-items: center; backdrop-filter: blur(3px);
+        }
+        .modal { background: white; padding: 35px; border-radius: 6px; width: 500px; border-top: 8px solid var(--costco-blue); position: relative; }
+        .close-btn { position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 26px; cursor: pointer; color: #bbb; }
+        .sale-toggle { margin-top: 20px; padding: 15px; background: #f1f3f5; border-radius: 5px; display: flex; align-items: center; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="page-container">
+    <header>
+        <img src="https://bfasset.costco-static.com/56O3HXZ9/at/wkgcrwxgt5bt39wg63kgmqr/Costco-Logo-Registered.png?auto=webp&format=jpg&width=1400" class="logo-img">
+        <button class="reset-btn" onclick="resetAll()">RESET SIMULATOR</button>
+    </header>
+
+    <div class="section-wrapper">
+        <div class="section-label">Primary Focus Banner / Placement</div>
+        <div id="slot-primary" class="slot banner-lg" onclick="openModal('primary')"><span>Rules</span></div>
+    </div>
+
+    <div class="section-wrapper">
+        <div class="section-label">High Intent Focus Items</div>
+        <div class="grid-row cols-4">
+            <div id="hi-1" class="slot square"><span>Rules</span></div>
+            <div id="hi-2" class="slot square"><span>Rules</span></div>
+            <div id="hi-3" class="slot square"><span>Rules</span></div>
+            <div id="hi-4" class="slot square"><span>Rules</span></div>
+        </div>
+    </div>
+
+    <div class="section-wrapper merch-locked">
+        <div class="section-label">Shop by Category (Tiles) <span style="color:var(--costco-red)">(MERCH ONLY)</span></div>
+        <div class="grid-row cols-6">
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+        </div>
+    </div>
+
+    <div class="section-wrapper">
+        <div class="section-label">Secondary Focus Banner / Placement</div>
+        <div id="slot-secondary" class="slot banner-lg" onclick="openModal('secondary')"><span>Rules</span></div>
+    </div>
+
+    <div class="section-wrapper">
+        <div class="section-label">Category Items (Cross-Sell)</div>
+        <div class="grid-row cols-4">
+            <div class="slot square" onclick="openModal('cross-sell')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('cross-sell')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('cross-sell')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('cross-sell')"><span>Rules</span></div>
+        </div>
+    </div>
+
+    <div class="section-wrapper merch-locked">
+        <div class="section-label">Weekly Warehouse Insider Banner <span style="color:var(--costco-red)">(MERCH ONLY)</span></div>
+        <div class="slot banner-sm" onclick="openModal('merch')"><span>Rules</span></div>
+    </div>
+
+    <div class="section-wrapper merch-locked">
+        <div class="section-label">Weekly Warehouse Focus Items <span style="color:var(--costco-red)">(MERCH ONLY)</span></div>
+        <div class="grid-row cols-4">
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+            <div class="slot square" onclick="openModal('merch')"><span>Rules</span></div>
+        </div>
+    </div>
+
+    <div class="section-wrapper merch-locked">
+        <div class="section-label">Partner Spotlight <span style="color:var(--costco-red)">(STATIC BANNER)</span></div>
+        <div class="slot banner-md" onclick="openModal('merch')"><span>Rules</span></div>
+    </div>
+
+    <div class="section-wrapper" id="wrap-t1">
+        <div class="section-label">RMN Exclusive: Tier 1</div>
+        <div id="grid-t1" class="grid-row cols-4">
+            <div id="t1-1" class="slot square" onclick="openModal('t1-1')"><span>Rules</span></div>
+            <div id="t1-2" class="slot square" onclick="openModal('t1-2')"><span>Rules</span></div>
+            <div id="t1-3" class="slot square" onclick="openModal('t1-3')"><span>Rules</span></div>
+            <div id="t1-4" class="slot square" onclick="openModal('t1-4')"><span>Rules</span></div>
+        </div>
+        <div id="banner-t1" class="takeover-banner" onclick="resetTier('t1')">TIER 1 VENDOR TAKEOVER ACTIVE</div>
+    </div>
+
+    <div class="section-wrapper" id="wrap-t2">
+        <div class="section-label">RMN Exclusive: Tier 2</div>
+        <div id="grid-t2" class="grid-row cols-4">
+            <div id="t2-1" class="slot square" onclick="openModal('t2-1')"><span>Rules</span></div>
+            <div id="t2-2" class="slot square" onclick="openModal('t2-2')"><span>Rules</span></div>
+            <div id="t2-3" class="slot square" onclick="openModal('t2-3')"><span>Rules</span></div>
+            <div id="t2-4" class="slot square" onclick="openModal('t2-4')"><span>Rules</span></div>
+        </div>
+        <div id="banner-t2" class="takeover-banner" onclick="resetTier('t2')">TIER 2 VENDOR TAKEOVER ACTIVE</div>
+    </div>
+
+    <div class="section-wrapper" id="wrap-t3">
+        <div class="section-label">RMN Exclusive: Tier 3</div>
+        <div id="grid-t3" class="grid-row cols-4">
+            <div id="t3-1" class="slot square" onclick="openModal('t3-1')"><span>Rules</span></div>
+            <div id="t3-2" class="slot square" onclick="openModal('t3-2')"><span>Rules</span></div>
+            <div id="t3-3" class="slot square" onclick="openModal('t3-3')"><span>Rules</span></div>
+            <div id="t3-4" class="slot square" onclick="openModal('t3-4')"><span>Rules</span></div>
+        </div>
+        <div id="banner-t3" class="takeover-banner" onclick="resetTier('t3')">TIER 3 VENDOR TAKEOVER ACTIVE</div>
+    </div>
+</div>
+
+<div id="overlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="closeModal()">&times;</button>
+        <h2 id="modalTitle"></h2>
+        <p id="modalBody"></p>
+        <div id="simUI" class="sale-toggle">
+            <input type="checkbox" id="soldCheck" onchange="applyLogic()">
+            <label for="soldCheck"><strong>MARK SPOT AS SOLD BY RMN</strong></label>
+        </div>
+    </div>
+</div>
+
+<script>
+    let activeId = '';
+    const state = {};
+
+    function openModal(id) {
+        activeId = id;
+        document.getElementById('modalTitle').innerText = id.toUpperCase();
+        
+        const isMerch = (id === 'merch');
+        document.getElementById('modalBody').innerText = isMerch ? 
+            "Strictly Merchandising owned. Excluded from RMN sales." : 
+            "Determine if this Retail Media placement is currently sold.";
+        
+        document.getElementById('simUI').style.display = isMerch ? 'none' : 'flex';
+        document.getElementById('soldCheck').checked = !!state[id];
+        document.getElementById('overlay').style.display = 'flex';
+    }
+
+    function applyLogic() {
+        const isSold = document.getElementById('soldCheck').checked;
+        state[activeId] = isSold;
+        
+        const el = document.getElementById('slot-' + activeId) || document.getElementById(activeId);
+        if (el) isSold ? el.classList.add('is-sold') : el.classList.remove('is-sold');
+
+        const primary = document.getElementById('slot-primary');
+        const secondary = document.getElementById('slot-secondary');
+        
+        if (state['primary']) secondary.classList.add('merch-takeover');
+        else if (!state['secondary']) secondary.classList.remove('merch-takeover');
+
+        if (state['secondary']) primary.classList.add('merch-takeover');
+        else if (!state['primary']) primary.classList.remove('merch-takeover');
+
+        const bannerSold = state['primary'] || state['secondary'];
+        ['hi-1', 'hi-3', 'hi-4'].forEach(id => {
+            const spot = document.getElementById(id);
+            bannerSold ? spot.classList.add('merch-takeover') : spot.classList.remove('merch-takeover');
+        });
+        const hybrid = document.getElementById('hi-2');
+        bannerSold ? hybrid.classList.add('hybrid-state') : hybrid.classList.remove('hybrid-state');
+
+        if (activeId.includes('-') && !activeId.includes('sell')) {
+            const tierPrefix = activeId.split('-')[0];
+            const blocks = [1, 2, 3, 4].map(n => tierPrefix + '-' + n);
+            let soldCount = 0;
+
+            blocks.forEach(id => {
+                const block = document.getElementById(id);
+                if (state[id]) {
+                    block.classList.add('merch-takeover'); 
+                    block.classList.remove('is-sold');
+                    soldCount++;
+                } else {
+                    const anyInRow = blocks.some(bid => state[bid]);
+                    anyInRow ? block.classList.add('is-sold') : block.classList.remove('is-sold');
+                    block.classList.remove('merch-takeover');
+                }
+            });
+
+            if (soldCount === 4) {
+                document.getElementById('grid-' + tierPrefix).style.display = 'none';
+                document.getElementById('banner-' + tierPrefix).style.display = 'flex';
+            }
+        }
+    }
+
+    function resetTier(prefix) {
+        [1, 2, 3, 4].forEach(n => {
+            const id = prefix + '-' + n;
+            state[id] = false;
+            const block = document.getElementById(id);
+            if(block) block.classList.remove('merch-takeover', 'is-sold');
+        });
+        document.getElementById('grid-' + prefix).style.display = 'grid';
+        document.getElementById('banner-' + prefix).style.display = 'none';
+    }
+
+    function resetAll() {
+        Object.keys(state).forEach(key => state[key] = false);
+        document.querySelectorAll('.slot').forEach(s => s.classList.remove('is-sold', 'merch-takeover', 'hybrid-state'));
+        ['t1','t2','t3'].forEach(resetTier);
+    }
+
+    function closeModal() { document.getElementById('overlay').style.display = 'none'; }
+</script>
+</body>
+</html>
